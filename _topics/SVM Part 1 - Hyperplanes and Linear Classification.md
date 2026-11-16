@@ -270,7 +270,16 @@ sqft=4.0k  price=5.2  predicted=5.000  error=0.200   ← outside tube → a supp
 
 For a brand-new house at `sqft=2.8k`, the prediction is `1.0(2.8) + 1.0 = 3.8` (i.e. $380k) — computed by plugging straight into the line, with **no classification step whatsoever**.
 
-**The example in one plain sentence:** SVR draws a straight line through the house prices, wraps a thin tube of width `ε=0.1` around it, and says *"I only care about the points that poke outside the tube."* Six of the seven houses sit inside or right on the tube's edge, so they cost nothing and barely influence the line. Only the last house — the one with `sqft=4.0` that sits `0.2` away from the line — sticks out of the tube. That single house is the "support vector": the only point that actually gets a vote on where the line goes. Everything else was close enough to ignore.
+**The example, explained like a story.**
+
+- We give the computer 7 houses: each has a size (`sqft`) and a real selling price.
+- The computer's job: guess a rule for price. It finds the rule `price = 1.0 × sqft + 1.0`. In plain words: *"a 1,000 sqft house costs $200k, a 2,000 sqft house costs $300k,"* and so on.
+- Now comes the SVR-only trick. We also told it: *"don't panic about tiny mistakes — anything wrong by less than ε = 0.1 ($10k) is fine."*
+- Six of the seven houses are inside that $10k "okay zone," so the computer treats them as freebies and ignores them.
+- Only the biggest house (4,000 sqft) is off by $20k — outside the okay zone. That one house is the **support vector**: the only house that still gets to complain, and the only one that can nudge the line.
+- So the final line is basically the one that keeps the "okay zone" wide, with only the loudest complainer shaping it. To predict a new house, just plug in: `2.8k sqft → 2.8 + 1.0 = 3.8 → $380k`.
+
+Normal regression would let all 7 houses vote on the line. SVR lets only the outliers vote — that is the entire point of the example.
 
 This series is scoped to classification (`sklearn.svm.SVC`); SVR (`sklearn.svm.SVR`) is a separate, dedicated topic — but it's built from the exact same pieces you're about to learn: a hyperplane, a margin-like tolerance region, slack for points that break the tolerance, a `C` to control that tradeoff, and (for non-linear relationships) the same kernels from Part 4.
 
