@@ -270,6 +270,8 @@ sqft=4.0k  price=5.2  predicted=5.000  error=0.200   ← outside tube → a supp
 
 For a brand-new house at `sqft=2.8k`, the prediction is `1.0(2.8) + 1.0 = 3.8` (i.e. $380k) — computed by plugging straight into the line, with **no classification step whatsoever**.
 
+**The example in one plain sentence:** SVR draws a straight line through the house prices, wraps a thin tube of width `ε=0.1` around it, and says *"I only care about the points that poke outside the tube."* Six of the seven houses sit inside or right on the tube's edge, so they cost nothing and barely influence the line. Only the last house — the one with `sqft=4.0` that sits `0.2` away from the line — sticks out of the tube. That single house is the "support vector": the only point that actually gets a vote on where the line goes. Everything else was close enough to ignore.
+
 This series is scoped to classification (`sklearn.svm.SVC`); SVR (`sklearn.svm.SVR`) is a separate, dedicated topic — but it's built from the exact same pieces you're about to learn: a hyperplane, a margin-like tolerance region, slack for points that break the tolerance, a `C` to control that tradeoff, and (for non-linear relationships) the same kernels from Part 4.
 
 ---
