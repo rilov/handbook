@@ -256,7 +256,9 @@ new_house = np.array([2.8])
 print("Predicted price for 2.8k sqft:", model.predict([new_house]))
 ```
 
-Running this gives the line `price = 1.0 · sqft + 1.0`. Checking each point's error against the tube width `ε=0.1`:
+Running this gives the line `price = 1.0 · sqft + 1.0`. In plain words, that line says: *start at $100k (`b = 1.0`), then add $100k for every 1,000 sqft (`W = 1.0`)*. So `predicted price = W × sqft + b` — that single multiplication-and-add is the entire prediction step.
+
+Checking each point's error against the tube width `ε=0.1`:
 
 ```
 sqft=1.0k  price=2.0  predicted=2.000  error=0.000   ← inside tube
