@@ -422,7 +422,7 @@ A natural learning sequence from here.
 * Try XGBoost, LightGBM, and CatBoost on the same dataset and compare them.
 * Learn about **early stopping** to automatically pick the right number of trees.
 * Learn about **feature importance** in tree ensembles.
-* Learn about **SHAP values** for explaining individual predictions of complex tree models.
+* Learn about **SHAP values** for explaining individual predictions of complex tree models — see the LIME and SHAP section in [Model Evaluation]({{ site.baseurl }}/topics/model-evaluation).
 * Learn about **stacking**, which is yet another ensemble technique that combines models from completely different families.
 
 But the single most useful thing you can do right now is to grab a tabular dataset you care about and try a Random Forest, a Gradient Boosting, and an XGBoost on it. Tune them. Compare them. The intuition you build from running real models is worth ten more tutorials.

@@ -322,7 +322,53 @@ OOB error works well for bagging and random forests, but it does not replace a p
 
 ---
 
-## 9. The most common traps
+## 9. Explaining predictions: LIME and SHAP
+
+A good score tells you *how well* a model performs, but not *why* it made a particular prediction. For that, we use **explainability** methods. The two most popular are LIME and SHAP, and it is common for them to highlight different features on the same prediction — that is expected, not a bug.
+
+### LIME (Local Interpretable Model-agnostic Explanations)
+
+LIME explains **one prediction at a time**. It perturbs the input (creates many slightly modified copies of the record), gets the model's prediction for each, and then fits a simple model — usually linear regression — on those perturbed points. The coefficients of that small local model become the explanation.
+
+- **Model-agnostic:** works on any model, since it only needs `predict` outputs.
+- **Local only:** the explanation is valid near that specific data point, not globally.
+- **Approximate:** results depend on how the perturbations are generated, so running it twice can give slightly different rankings.
+
+```python
+import lime.lime_tabular
+
+explainer = lime.lime_tabular.LimeTabularExplainer(
+    X_train.values, feature_names=X_train.columns,
+    class_names=["no", "yes"], mode="classification"
+)
+exp = explainer.explain_instance(X_test.iloc[0].values, model.predict_proba)
+exp.show_in_notebook()
+```
+
+### SHAP (SHapley Additive exPlanations)
+
+SHAP comes from **game theory**. It treats each feature as a "player" and computes how much each one contributes to the prediction, averaged over all possible combinations of features. The result is a set of additive contributions that sum exactly to the model's output for that instance.
+
+- **Consistent:** a feature that genuinely contributes more never gets a smaller attribution.
+- **Local and global:** per-prediction values can be averaged to rank features overall.
+- **Fast for trees:** `TreeSHAP` computes exact values quickly for tree ensembles; `KernelSHAP` works on any model but is much slower.
+
+```python
+import shap
+
+explainer = shap.TreeExplainer(model)          # for tree models
+shap_values = explainer.shap_values(X_test)
+shap.plots.waterfall(explainer(X_test)[0])     # explain one prediction
+shap.summary_plot(shap_values, X_test)         # global feature importance
+```
+
+### Why LIME and SHAP can disagree
+
+LIME approximates the model's behaviour around perturbed samples with a small surrogate model; SHAP distributes the prediction across features using a game-theoretic framework. They measure "importance" in different ways, so they can rank different features as most influential without either being wrong. If they disagree, LIME tells you what a local linear approximation sees, while SHAP tells you how the prediction decomposes — use SHAP for consistent attributions and LIME for a quick, intuitive local story.
+
+---
+
+## 10. The most common traps
 
 - **Data leakage:** any information from the test set reaches the training process. Always split before scaling, feature engineering, or any transformation.
 - **Optimising for the wrong metric:** accuracy is not enough for imbalanced data; mean accuracy is not enough if some mistakes are more expensive than others.
@@ -331,7 +377,7 @@ OOB error works well for bagging and random forests, but it does not replace a p
 
 ---
 
-## 10. Summary: which tool for which job?
+## 11. Summary: which tool for which job?
 
 | Situation | Use this |
 |---|---|
@@ -344,6 +390,6 @@ OOB error works well for bagging and random forests, but it does not replace a p
 
 ---
 
-## 11. One-sentence takeaway
+## 12. One-sentence takeaway
 
 **Treat the test set like an exam paper you only get to see once:** use the training and validation sets to practise, and only measure real performance on the final test set.
